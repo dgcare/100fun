@@ -1,0 +1,6 @@
+{
+  "name": "Adaptive Quiz & Learning Platform",
+  "description": "Multi-age adaptive MCQ quiz platform featuring local AI tracking, custom study material uploads, wrong question redo with smart explanations, leaderboards, and gamified streak rewards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
