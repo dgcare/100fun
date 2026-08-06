@@ -16,7 +16,7 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
 export const TRANSLATIONS: Record<Language, Record<string, string>> = {
   'zh-HK': {
     // Brand & Header
-    appTitle: '100Fun 閱讀王',
+    appTitle: 'Fun MC',
     appSubtitle: '自適應多項選擇題與深度閱讀',
     streakLabel: '天連勝',
     comboLabel: '連勝Combo',
@@ -137,7 +137,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
   'zh-CN': {
     // Brand & Header
-    appTitle: '100Fun 阅读王',
+    appTitle: 'Fun MC',
     appSubtitle: '自适应多项选择题与深度阅读',
     streakLabel: '天连胜',
     comboLabel: '连胜Combo',
@@ -258,7 +258,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
 
   'en-GB': {
     // Brand & Header
-    appTitle: '100Fun Reading',
+    appTitle: 'Fun MC',
     appSubtitle: 'Adaptive MCQ & Deep Learning',
     streakLabel: 'd Streak',
     comboLabel: 'Combo',

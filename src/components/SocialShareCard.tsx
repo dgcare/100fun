@@ -21,7 +21,7 @@ export const SocialShareCard: React.FC<SocialShareCardProps> = ({
   if (!isOpen) return null;
 
   const handleCopyLink = () => {
-    const text = `🔥 I have a ${userProfile.unbrokenLoginDays}-day unbroken reading streak on 100Fun Reading! Max combo: ${userProfile.maxConsecutiveCorrect}. Come challenge me!`;
+    const text = `🔥 I have a ${userProfile.unbrokenLoginDays}-day unbroken reading streak on Fun MC! Max combo: ${userProfile.maxConsecutiveCorrect}. Come challenge me!`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
