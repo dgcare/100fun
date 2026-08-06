@@ -1,17 +1,20 @@
 import React from 'react';
 import { MistakeEntry, Question, AgeGroup } from '../types';
-import { RefreshCw, CheckCircle, ShieldAlert, Sparkles, BookOpen } from 'lucide-react';
+import { RefreshCw, CheckCircle, ShieldAlert, BookOpen } from 'lucide-react';
+import { Language, t } from '../services/i18n';
 
 interface MistakeVaultViewProps {
   vault: MistakeEntry[];
   ageGroup: AgeGroup;
   onStartRedoSession: (questions: Question[]) => void;
+  currentLanguage: Language;
 }
 
 export const MistakeVaultView: React.FC<MistakeVaultViewProps> = ({
   vault,
   ageGroup,
-  onStartRedoSession
+  onStartRedoSession,
+  currentLanguage
 }) => {
   const handleRedoAll = () => {
     if (vault.length === 0) return;
@@ -20,84 +23,68 @@ export const MistakeVaultView: React.FC<MistakeVaultViewProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto my-6 px-4">
+    <div className="max-w-3xl mx-auto my-6 px-4">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-600 rounded-2xl p-6 text-white shadow-xl mb-6">
-        <div className="flex items-center justify-between">
+      <div className="bg-zinc-900 rounded-xl p-5 text-white shadow-xs mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center space-x-2 text-rose-200 text-xs font-bold uppercase tracking-wider mb-1">
-              <ShieldAlert className="w-4 h-4" />
-              <span>Spaced Repetition & Learning Vault</span>
-            </div>
-            <h1 className="text-2xl font-black">Mistake Vault</h1>
-            <p className="text-sm text-rose-100 mt-1 max-w-xl">
-              Making mistakes is how real learning happens! Practice your missed questions again to achieve 3 consecutive correct answers and permanently erase them.
-            </p>
+            <h1 className="text-xl font-black">{t('mistakeVaultBannerTitle', currentLanguage)}</h1>
           </div>
 
           <button
             disabled={vault.length === 0}
             onClick={handleRedoAll}
-            className={`px-5 py-3 rounded-xl font-bold shadow-lg flex items-center space-x-2 transition-transform active:scale-95 ${
+            className={`px-4 py-2 rounded-md font-bold text-xs flex items-center space-x-1.5 transition-all whitespace-nowrap cursor-pointer ${
               vault.length > 0
-                ? 'bg-white text-rose-700 hover:bg-rose-50'
-                : 'bg-rose-800/50 text-rose-300 cursor-not-allowed'
+                ? 'bg-white text-zinc-900 hover:bg-zinc-100'
+                : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
             }`}
           >
-            <RefreshCw className="w-4 h-4" />
-            <span>Redo All ({vault.length})</span>
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{t('redoAllBtn', currentLanguage, { count: vault.length })}</span>
           </button>
         </div>
       </div>
 
       {/* Vault List */}
       {vault.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
-          <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-8 h-8" />
+        <div className="bg-white rounded-xl border-2 border-zinc-200 p-10 text-center shadow-xs">
+          <div className="w-12 h-12 bg-zinc-900 text-white rounded-full flex items-center justify-center mx-auto mb-3">
+            <CheckCircle className="w-6 h-6" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900">Your Mistake Vault is Empty!</h3>
-          <p className="text-sm text-slate-500 max-w-md mx-auto mt-1">
-            Fantastic job! You have erased all previous mistakes. Keep practicing quizzes to maintain your streak!
-          </p>
+          <h3 className="text-base font-bold text-zinc-900">{t('emptyVaultTitle', currentLanguage)}</h3>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {vault.map((entry) => (
             <div
               key={entry.id}
-              className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs hover:border-rose-300 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="bg-white rounded-lg border-2 border-zinc-200 p-4 shadow-xs hover:border-zinc-900 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3"
             >
-              <div className="space-y-2 max-w-2xl">
-                <div className="flex items-center space-x-2">
-                  <span className="text-xs font-bold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full">
-                    Missed {entry.count} {entry.count === 1 ? 'time' : 'times'}
+              <div className="space-y-1.5 max-w-xl">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-bold bg-zinc-900 text-white px-2 py-0.5 rounded-md">
+                    {t('missedTimes', currentLanguage, { count: entry.count })}
                   </span>
-                  <span className="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">
-                    {entry.consecutiveCorrect}/3 Correct Streak to Erase
+                  <span className="text-[10px] font-bold bg-zinc-100 text-zinc-800 border border-zinc-200 px-2 py-0.5 rounded-md">
+                    {t('streakToErase', currentLanguage, { count: entry.consecutiveCorrect })}
                   </span>
-                  <span className="text-xs text-slate-400">
-                    Topic: {entry.question.topicTag || entry.question.category}
+                  <span className="text-[10px] text-zinc-500 font-medium">
+                    {entry.question.topicTag || entry.question.category}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-slate-900 text-base">
+                <h3 className="font-bold text-zinc-900 text-sm">
                   {entry.question.questionText}
                 </h3>
-
-                {entry.question.keyTakeaway && (
-                  <p className="text-xs text-indigo-700 bg-indigo-50 p-2 rounded-lg font-medium inline-block">
-                    💡 Memory Rule: {entry.question.keyTakeaway}
-                  </p>
-                )}
               </div>
 
               <button
                 onClick={() => onStartRedoSession([entry.question])}
-                className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200 rounded-xl text-xs flex items-center space-x-1.5 self-start md:self-center whitespace-nowrap"
+                className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-md text-xs flex items-center space-x-1 self-start md:self-center whitespace-nowrap cursor-pointer transition-all"
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>Practice Question</span>
+                <span>{t('practiceQuestionBtn', currentLanguage)}</span>
               </button>
             </div>
           ))}

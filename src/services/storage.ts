@@ -32,7 +32,8 @@ export const DEFAULT_PROFILE: UserProfile = {
   },
   badges: ['first_step', 'login_3', 'combo_5'],
   customRemindersEnabled: true,
-  reminderTime: '19:00'
+  reminderTime: '19:00',
+  language: 'zh-HK'
 };
 
 // Helper for local storage with fallback

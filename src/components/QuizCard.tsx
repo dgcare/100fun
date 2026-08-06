@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Question, AgeGroup } from '../types';
 import { Volume2, CheckCircle2, XCircle, ArrowRight, Lightbulb, AlertTriangle, HelpCircle } from 'lucide-react';
+import { Language, t } from '../services/i18n';
 
 interface QuizCardProps {
   question: Question;
@@ -12,6 +13,7 @@ interface QuizCardProps {
   currentIndex: number;
   totalQuestions: number;
   unfocusViolations: number;
+  currentLanguage: Language;
 }
 
 export const QuizCard: React.FC<QuizCardProps> = ({
@@ -23,12 +25,12 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   onNextQuestion,
   currentIndex,
   totalQuestions,
-  unfocusViolations
+  unfocusViolations,
+  currentLanguage
 }) => {
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   useEffect(() => {
-    // If toddler mode and new question, optionally auto-speak
     if (ageGroup === 'toddler' && !isSubmitted) {
       speakQuestionText();
     }
@@ -40,6 +42,10 @@ export const QuizCard: React.FC<QuizCardProps> = ({
       const textToSpeak = `${question.questionText}. ${question.options.join('. ')}`;
       const utterance = new SpeechSynthesisUtterance(textToSpeak);
       utterance.rate = ageGroup === 'toddler' ? 0.85 : 1.0;
+      if (currentLanguage === 'zh-HK') utterance.lang = 'zh-HK';
+      else if (currentLanguage === 'zh-CN') utterance.lang = 'zh-CN';
+      else utterance.lang = 'en-GB';
+
       utterance.onstart = () => setIsPlayingAudio(true);
       utterance.onend = () => setIsPlayingAudio(false);
       utterance.onerror = () => setIsPlayingAudio(false);
@@ -47,98 +53,69 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     }
   };
 
-  // Age group specific theme layout styles
-  const isToddler = ageGroup === 'toddler';
-  const isPrimary = ageGroup === 'primary';
-  const isAdult = ageGroup === 'adult';
-
-  const cardContainerClass = isToddler
-    ? 'bg-amber-50/90 border-4 border-amber-300 rounded-3xl p-6 shadow-xl'
-    : isPrimary
-    ? 'bg-white border-2 border-emerald-300 rounded-2xl p-6 shadow-lg'
-    : isAdult
-    ? 'bg-slate-900 border border-slate-800 text-slate-100 rounded-xl p-6 shadow-2xl'
-    : 'bg-white border border-slate-200 rounded-2xl p-6 shadow-md';
-
   const optionButtonClass = (index: number) => {
     const isChosen = selectedOption === index;
     const isCorrect = index === question.correctAnswerIndex;
 
     if (!isSubmitted) {
-      if (isToddler) {
-        return 'w-full py-5 px-6 rounded-2xl text-xl font-black transition-all border-4 bg-white hover:bg-amber-100 border-amber-400 text-amber-900 text-left flex items-center justify-between shadow-md active:scale-98';
+      if (isChosen) {
+        return 'w-full py-3.5 px-4 rounded-lg text-sm font-bold border-2 border-zinc-900 bg-zinc-900 text-white text-left flex items-center justify-between cursor-pointer transition-all';
       }
-      if (isPrimary) {
-        return 'w-full py-4 px-5 rounded-xl text-lg font-bold transition-all border-2 bg-white hover:bg-emerald-50 border-emerald-300 text-slate-800 text-left flex items-center justify-between shadow-xs active:scale-99';
-      }
-      if (isAdult) {
-        return `w-full py-3 px-4 rounded-lg text-sm font-semibold transition-all border ${
-          isChosen ? 'border-cyan-400 bg-cyan-950/60 text-cyan-200' : 'border-slate-700 bg-slate-800/80 hover:bg-slate-800 text-slate-200'
-        } text-left flex items-center justify-between`;
-      }
-      return `w-full py-3.5 px-4 rounded-xl text-base font-medium transition-all border ${
-        isChosen ? 'border-indigo-600 bg-indigo-50 text-indigo-900 ring-2 ring-indigo-500/20' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800'
-      } text-left flex items-center justify-between`;
+      return 'w-full py-3.5 px-4 rounded-lg text-sm font-bold border-2 border-zinc-200 bg-white hover:bg-zinc-100 hover:border-zinc-400 text-zinc-900 text-left flex items-center justify-between cursor-pointer transition-all';
     }
 
-    // Submitted state colors
+    // Submitted state
     if (isCorrect) {
-      return 'w-full py-4 px-5 rounded-xl text-base font-bold bg-emerald-100 border-2 border-emerald-500 text-emerald-950 text-left flex items-center justify-between shadow-xs';
+      return 'w-full py-3.5 px-4 rounded-lg text-sm font-bold bg-zinc-900 text-white border-2 border-zinc-900 text-left flex items-center justify-between shadow-xs';
     }
     if (isChosen && !isCorrect) {
-      return 'w-full py-4 px-5 rounded-xl text-base font-bold bg-rose-100 border-2 border-rose-500 text-rose-950 text-left flex items-center justify-between shadow-xs';
+      return 'w-full py-3.5 px-4 rounded-lg text-sm font-bold bg-zinc-100 border-2 border-zinc-400 text-zinc-900 text-left flex items-center justify-between';
     }
-    return 'w-full py-3.5 px-4 rounded-xl text-base font-medium bg-slate-100/60 border border-slate-200 text-slate-400 text-left flex items-center justify-between opacity-60';
+    return 'w-full py-3.5 px-4 rounded-lg text-sm font-medium bg-zinc-50 border border-zinc-200 text-zinc-400 text-left flex items-center justify-between opacity-50';
   };
 
   return (
-    <div className={`max-w-3xl mx-auto my-4 ${cardContainerClass}`}>
+    <div className="max-w-2xl mx-auto my-4 bg-white border-2 border-zinc-900 rounded-xl p-6 shadow-xs">
       
       {/* Top Header & Progress */}
-      <div className="flex items-center justify-between mb-4 border-b border-slate-200/40 pb-3">
+      <div className="flex items-center justify-between mb-4 border-b border-zinc-200 pb-3">
         <div className="flex items-center space-x-2">
-          <span className={`text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
-            isAdult ? 'bg-cyan-950 text-cyan-400 border border-cyan-800' : 'bg-indigo-100 text-indigo-800'
-          }`}>
-            Question {currentIndex + 1} of {totalQuestions}
+          <span className="text-xs font-black uppercase tracking-wider bg-zinc-900 text-white px-2.5 py-1 rounded-md">
+            {t('questionProgress', currentLanguage, { current: currentIndex + 1, total: totalQuestions })}
           </span>
-          <span className={`text-xs font-medium px-2 py-0.5 rounded-md ${
-            isAdult ? 'text-slate-400' : 'text-slate-500 bg-slate-100'
-          }`}>
-            Topic: {question.topicTag || question.category}
+          <span className="text-xs font-bold text-zinc-600 bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-md">
+            {question.topicTag || question.category}
           </span>
         </div>
 
-        {/* Audio Read-Aloud Button */}
+        {/* Audio Button */}
         <button
           onClick={speakQuestionText}
-          className={`p-2 rounded-full transition-transform active:scale-90 ${
-            isPlayingAudio ? 'bg-amber-400 text-slate-900 animate-bounce' : isAdult ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          className={`p-2 rounded-md transition-transform active:scale-90 cursor-pointer ${
+            isPlayingAudio ? 'bg-zinc-900 text-white animate-bounce' : 'bg-zinc-100 text-zinc-800 hover:bg-zinc-200'
           }`}
-          title="Read question aloud"
+          title={t('readAloud', currentLanguage)}
         >
-          <Volume2 className="w-5 h-5" />
+          <Volume2 className="w-4 h-4" />
         </button>
       </div>
 
       {/* Anti-Cheat Warning Badge */}
       {unfocusViolations > 0 && (
-        <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-900 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-2 animate-pulse">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-          <span>Tab switch recorded ({unfocusViolations} unfocus event). Maintain focus for full streak points!</span>
+        <div className="mb-4 bg-zinc-100 border border-zinc-900 text-zinc-900 px-3 py-2 rounded-lg text-xs font-bold flex items-center space-x-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{t('tabSwitchWarning', currentLanguage, { count: unfocusViolations })}</span>
         </div>
       )}
 
       {/* Reading Passage Box (if available) */}
       {question.passageText && (
-        <div className={`mb-4 p-4 rounded-xl border ${
-          isAdult ? 'bg-slate-800/60 border-slate-700 text-slate-200' : 'bg-amber-50/70 border-amber-200 text-slate-800'
-        }`}>
-          <div className="flex items-center space-x-2 mb-1 text-xs font-bold text-amber-700 uppercase tracking-wide">
+        <div className="mb-4 p-3.5 rounded-lg border border-zinc-300 bg-zinc-50 text-zinc-900">
+          <div className="flex items-center space-x-1.5 mb-1 text-xs font-bold uppercase tracking-wide text-zinc-600">
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>Reading Passage / Excerpt</span>
+            <span>{t('readingPassageTitle', currentLanguage)}</span>
           </div>
-          <p className="text-sm italic font-serif leading-relaxed font-normal">
+          <p className="text-sm italic font-serif leading-relaxed">
             "{question.passageText}"
           </p>
         </div>
@@ -146,20 +123,18 @@ export const QuizCard: React.FC<QuizCardProps> = ({
 
       {/* Instruction Text */}
       {question.instructionText && (
-        <div className="mb-2 text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg inline-block">
-          💡 Guide: {question.instructionText}
+        <div className="mb-2 text-xs font-bold text-zinc-700 bg-zinc-100 border border-zinc-200 px-2.5 py-1 rounded-md inline-block">
+          💡 {question.instructionText}
         </div>
       )}
 
       {/* Main Question Text */}
-      <h2 className={`font-bold my-3 leading-snug ${
-        isToddler ? 'text-2xl text-amber-950' : isAdult ? 'text-lg text-slate-100' : 'text-xl text-slate-900'
-      }`}>
+      <h2 className="text-lg font-black my-3 leading-snug text-zinc-900">
         {question.questionText}
       </h2>
 
       {/* MCQ Options */}
-      <div className="space-y-3 my-6">
+      <div className="space-y-2.5 my-5">
         {question.options.map((option, idx) => (
           <button
             key={idx}
@@ -168,12 +143,12 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             className={optionButtonClass(idx)}
           >
             <div className="flex items-center space-x-3">
-              <span className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${
+              <span className={`w-6 h-6 rounded-md flex items-center justify-center font-bold text-xs ${
                 isSubmitted && idx === question.correctAnswerIndex
-                  ? 'bg-emerald-600 text-white'
-                  : isSubmitted && selectedOption === idx
-                  ? 'bg-rose-600 text-white'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-white text-zinc-900'
+                  : selectedOption === idx
+                  ? 'bg-white text-zinc-900'
+                  : 'bg-zinc-100 text-zinc-800 border border-zinc-300'
               }`}>
                 {String.fromCharCode(65 + idx)}
               </span>
@@ -181,53 +156,47 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             </div>
 
             {isSubmitted && idx === question.correctAnswerIndex && (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 ml-2" />
+              <CheckCircle2 className="w-5 h-5 text-white shrink-0 ml-2" />
             )}
             {isSubmitted && selectedOption === idx && idx !== question.correctAnswerIndex && (
-              <XCircle className="w-5 h-5 text-rose-600 shrink-0 ml-2" />
+              <XCircle className="w-5 h-5 text-zinc-900 shrink-0 ml-2" />
             )}
           </button>
         ))}
       </div>
 
-      {/* Post-Answer Detailed Reading Explanation */}
+      {/* Post-Answer Reading Explanation */}
       {isSubmitted && (
-        <div className="mt-6 pt-5 border-t border-slate-200/60 animate-fade-in space-y-4">
+        <div className="mt-5 pt-4 border-t border-zinc-200 space-y-3">
           
-          {/* Explanation Box */}
-          <div className={`p-4 rounded-xl border ${
-            selectedOption === question.correctAnswerIndex
-              ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
-              : 'bg-rose-50/80 border-rose-200 text-rose-950'
-          }`}>
-            <h3 className="font-bold text-sm flex items-center space-x-2 mb-2">
-              <Lightbulb className="w-4 h-4 text-amber-500" />
+          <div className="p-4 rounded-lg border border-zinc-300 bg-zinc-50 text-zinc-900">
+            <h3 className="font-bold text-xs uppercase tracking-wide flex items-center space-x-1.5 mb-1.5 text-zinc-700">
+              <Lightbulb className="w-4 h-4 text-zinc-900" />
               <span>
                 {selectedOption === question.correctAnswerIndex
-                  ? 'Great Job! Here is why your answer is correct:'
-                  : 'Explanation & Reading Analysis:'}
+                  ? t('explanationTitleCorrect', currentLanguage)
+                  : t('explanationTitleIncorrect', currentLanguage)}
               </span>
             </h3>
 
-            <p className="text-sm leading-relaxed mb-3">
+            <p className="text-xs leading-relaxed font-medium mb-2">
               {question.explanation}
             </p>
 
-            {/* Individual Option Evaluator */}
             {selectedOption !== null && question.optionExplanations && question.optionExplanations[selectedOption] && (
-              <div className="text-xs bg-white/80 p-2.5 rounded-lg border border-slate-200/80 font-medium text-slate-700">
-                <strong>Your choice ({String.fromCharCode(65 + selectedOption)}):</strong> {question.optionExplanations[selectedOption]}
+              <div className="text-xs bg-white p-2 rounded-md border border-zinc-200 font-medium text-zinc-700 mt-2">
+                <strong>{t('yourChoice', currentLanguage)} ({String.fromCharCode(65 + selectedOption)}):</strong> {question.optionExplanations[selectedOption]}
               </div>
             )}
           </div>
 
-          {/* Key Takeaway Memory Hook */}
+          {/* Key Takeaway */}
           {question.keyTakeaway && (
-            <div className="bg-indigo-50 border border-indigo-200 p-3 rounded-xl flex items-start space-x-2.5">
-              <span className="text-lg">📌</span>
+            <div className="bg-zinc-900 text-white p-3 rounded-lg flex items-start space-x-2">
+              <span className="text-sm">📌</span>
               <div>
-                <span className="text-xs font-bold text-indigo-900 block uppercase tracking-wide">Key Rule to Remember</span>
-                <p className="text-xs font-semibold text-indigo-800">{question.keyTakeaway}</p>
+                <span className="text-[10px] font-bold block uppercase tracking-wider text-zinc-400">{t('keyRuleTitle', currentLanguage)}</span>
+                <p className="text-xs font-semibold">{question.keyTakeaway}</p>
               </div>
             </div>
           )}
@@ -236,10 +205,10 @@ export const QuizCard: React.FC<QuizCardProps> = ({
           <div className="flex justify-end pt-2">
             <button
               onClick={onNextQuestion}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md flex items-center space-x-2 transition-transform active:scale-95"
+              className="px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs rounded-md shadow-xs flex items-center space-x-1.5 transition-all cursor-pointer"
             >
-              <span>{currentIndex + 1 < totalQuestions ? 'Next Question' : 'Complete Session'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{currentIndex + 1 < totalQuestions ? t('nextQuestionBtn', currentLanguage) : t('completeSessionBtn', currentLanguage)}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

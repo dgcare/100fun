@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { UserProfile, AgeGroup, Question, SyllabusUpload } from './types';
 import { StorageService } from './services/storage';
-import { AGE_QUESTION_BANKS } from './data/ageQuestionBanks';
+import { getAgeQuestionBank } from './data/ageQuestionBanks';
+import { Language, t } from './services/i18n';
 import { Navbar } from './components/Navbar';
 import { AgeSelector } from './components/AgeSelector';
 import { QuizCard } from './components/QuizCard';
@@ -22,6 +23,14 @@ export default function App() {
   const [isSocialShareOpen, setIsSocialShareOpen] = useState(false);
   const [mistakeVault, setMistakeVault] = useState(() => StorageService.getMistakeVault());
   const [syllabusUploads, setSyllabusUploads] = useState<SyllabusUpload[]>(() => StorageService.getSyllabusUploads());
+
+  const currentLanguage: Language = userProfile.language || 'zh-HK';
+
+  const handleLanguageChange = (lang: Language) => {
+    const updated = { ...userProfile, language: lang };
+    StorageService.saveUserProfile(updated);
+    setUserProfile(updated);
+  };
 
   const {
     session,
@@ -57,18 +66,18 @@ export default function App() {
   };
 
   const handleStartAdaptiveQuiz = () => {
-    const questions = AGE_QUESTION_BANKS[userProfile.ageGroup] || AGE_QUESTION_BANKS.secondary;
-    startQuiz(questions, userProfile.ageGroup, 'Adaptive Reading', 'adaptive');
+    const questions = getAgeQuestionBank(userProfile.ageGroup, currentLanguage);
+    startQuiz(questions, userProfile.ageGroup, t('startAdaptiveQuiz', currentLanguage), 'adaptive');
   };
 
   const handleStartSpeedDrill = () => {
-    const questions = AGE_QUESTION_BANKS[userProfile.ageGroup] || AGE_QUESTION_BANKS.secondary;
-    startQuiz(questions, userProfile.ageGroup, 'Speed Challenge', 'speed_drill');
+    const questions = getAgeQuestionBank(userProfile.ageGroup, currentLanguage);
+    startQuiz(questions, userProfile.ageGroup, t('startSpeedDrill', currentLanguage), 'speed_drill');
   };
 
   const handleStartRedoSession = (questions: Question[]) => {
     setActiveTab('quiz');
-    startQuiz(questions, userProfile.ageGroup, 'Mistake Redo', 'mistake_redo');
+    startQuiz(questions, userProfile.ageGroup, t('tabMistakeVault', currentLanguage), 'mistake_redo');
   };
 
   const handleStartQuizFromSyllabus = (questions: Question[], title: string) => {
@@ -101,6 +110,8 @@ export default function App() {
         setActiveTab={setActiveTab}
         onOpenAgeSelector={() => setIsAgeSelectorOpen(true)}
         mistakeCount={mistakeVault.length}
+        currentLanguage={currentLanguage}
+        onLanguageChange={handleLanguageChange}
       />
 
       {/* Main Content Body */}
@@ -110,125 +121,114 @@ export default function App() {
         <DailyReminderBanner
           userProfile={userProfile}
           onUpdateReminder={handleUpdateReminder}
+          currentLanguage={currentLanguage}
         />
 
         {/* TAB 1: PRACTICE QUIZ VIEW */}
         {activeTab === 'quiz' && (
-          <div className="max-w-4xl mx-auto px-4">
+          <div className="max-w-3xl mx-auto px-4">
             
             {!session ? (
-              /* Quiz Start Hero Dashboard */
-              <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm my-6 text-center">
-                <div className="w-16 h-16 bg-gradient-to-tr from-amber-400 to-indigo-600 text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4 shadow-md">
+              /* Quiz Start Dashboard */
+              <div className="bg-white rounded-xl border-2 border-zinc-900 p-6 shadow-xs my-6 text-center">
+                <div className="w-12 h-12 bg-zinc-900 text-white rounded-lg flex items-center justify-center text-xl mx-auto mb-3">
                   {userProfile.avatar}
                 </div>
 
-                <h1 className="text-2xl font-black text-slate-900">
-                  Welcome Back, {userProfile.displayName}!
+                <h1 className="text-xl font-black text-zinc-900">
+                  {t('welcomeBack', currentLanguage, { name: userProfile.displayName })}
                 </h1>
-                <p className="text-sm text-slate-500 max-w-lg mx-auto mt-2">
-                  Active mode tuned for <strong className="text-indigo-600 capitalize">{userProfile.ageGroup}</strong> ({userProfile.age} yrs old). Read questions and explanations thoroughly to level up!
-                </p>
 
                 {/* Mode Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 my-8 text-left">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6 text-left">
                   <div
                     onClick={handleStartAdaptiveQuiz}
-                    className="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 cursor-pointer transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
+                    className="p-4 rounded-lg border-2 border-zinc-900 bg-white hover:bg-zinc-50 cursor-pointer transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center mb-3 shadow-xs">
-                        <Sparkles className="w-5 h-5" />
+                      <div className="w-8 h-8 rounded-md bg-zinc-900 text-white flex items-center justify-center mb-2">
+                        <Sparkles className="w-4 h-4" />
                       </div>
-                      <h3 className="font-bold text-slate-900 text-base">Adaptive Local AI Quiz</h3>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Dynamically adjusts difficulty on-device based on your response patterns.
-                      </p>
+                      <h3 className="font-black text-zinc-900 text-sm">{t('startAdaptiveQuiz', currentLanguage)}</h3>
                     </div>
 
-                    <button className="mt-4 py-2 px-4 bg-indigo-600 text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-1">
-                      <Play className="w-3.5 h-3.5 fill-white" />
-                      <span>Start Adaptive</span>
+                    <button className="mt-4 py-2 px-3 bg-zinc-900 text-white font-bold rounded-md text-xs flex items-center justify-center space-x-1 cursor-pointer hover:bg-zinc-800">
+                      <Play className="w-3 h-3 fill-white" />
+                      <span>{t('startBtn', currentLanguage)}</span>
                     </button>
                   </div>
 
                   <div
                     onClick={handleStartSpeedDrill}
-                    className="p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 cursor-pointer transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
+                    className="p-4 rounded-lg border-2 border-zinc-900 bg-white hover:bg-zinc-50 cursor-pointer transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-3 shadow-xs">
-                        <Zap className="w-5 h-5" />
+                      <div className="w-8 h-8 rounded-md bg-zinc-900 text-white flex items-center justify-center mb-2">
+                        <Zap className="w-4 h-4" />
                       </div>
-                      <h3 className="font-bold text-slate-900 text-base">Speed Challenge</h3>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Test your reading speed and accuracy under timer pressure.
-                      </p>
+                      <h3 className="font-black text-zinc-900 text-sm">{t('startSpeedDrill', currentLanguage)}</h3>
                     </div>
 
-                    <button className="mt-4 py-2 px-4 bg-emerald-600 text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-1">
-                      <Zap className="w-3.5 h-3.5 fill-white" />
-                      <span>Start Speed Drill</span>
+                    <button className="mt-4 py-2 px-3 bg-zinc-900 text-white font-bold rounded-md text-xs flex items-center justify-center space-x-1 cursor-pointer hover:bg-zinc-800">
+                      <Zap className="w-3 h-3 fill-white" />
+                      <span>{t('startBtn', currentLanguage)}</span>
                     </button>
                   </div>
 
                   <div
                     onClick={() => setActiveTab('upload')}
-                    className="p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/50 hover:bg-amber-50 cursor-pointer transition-all shadow-xs hover:shadow-md flex flex-col justify-between"
+                    className="p-4 rounded-lg border-2 border-zinc-200 bg-zinc-50 hover:bg-zinc-100 cursor-pointer transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <div className="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center mb-3 shadow-xs">
-                        <BookOpen className="w-5 h-5" />
+                      <div className="w-8 h-8 rounded-md bg-zinc-200 text-zinc-900 flex items-center justify-center mb-2 border border-zinc-300">
+                        <BookOpen className="w-4 h-4" />
                       </div>
-                      <h3 className="font-bold text-slate-900 text-base">Syllabus / Past Papers</h3>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Upload custom textbooks or select pre-parsed syllabus exam sets.
-                      </p>
+                      <h3 className="font-black text-zinc-900 text-sm">{t('syllabusPastPapers', currentLanguage)}</h3>
                     </div>
 
-                    <button className="mt-4 py-2 px-4 bg-amber-600 text-white font-bold rounded-xl text-xs flex items-center justify-center space-x-1">
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>Browse Syllabuses</span>
+                    <button className="mt-4 py-2 px-3 bg-white text-zinc-900 border border-zinc-300 font-bold rounded-md text-xs flex items-center justify-center space-x-1 cursor-pointer hover:bg-zinc-100">
+                      <BookOpen className="w-3 h-3" />
+                      <span>{t('browseBtn', currentLanguage)}</span>
                     </button>
                   </div>
                 </div>
               </div>
             ) : session.isCompleted ? (
               /* Session Completed Summary View */
-              <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-lg my-6 text-center animate-fade-in max-w-xl mx-auto">
-                <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4">
+              <div className="bg-white rounded-xl border-2 border-zinc-900 p-6 shadow-xs my-6 text-center max-w-lg mx-auto">
+                <div className="w-16 h-16 bg-zinc-900 text-white rounded-xl flex items-center justify-center text-3xl mx-auto mb-3">
                   🏆
                 </div>
 
-                <h2 className="text-2xl font-black text-slate-900">Session Completed!</h2>
-                <p className="text-sm text-slate-500 mt-1">
-                  Category: <strong className="text-slate-800">{session.category}</strong>
+                <h2 className="text-xl font-black text-zinc-900">{t('sessionCompletedTitle', currentLanguage)}</h2>
+                <p className="text-xs font-bold text-zinc-500 mt-1">
+                  {t('categoryLabel', currentLanguage)}: <strong className="text-zinc-800">{session.category}</strong>
                 </p>
 
-                <div className="grid grid-cols-2 gap-4 my-6">
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <span className="text-xs font-bold text-slate-400 uppercase block">Total Points</span>
-                    <span className="text-3xl font-black text-indigo-600">{session.score}</span>
+                <div className="grid grid-cols-2 gap-3 my-5">
+                  <div className="bg-zinc-50 p-3.5 rounded-lg border border-zinc-200">
+                    <span className="text-[10px] font-bold text-zinc-500 uppercase block">{t('totalPoints', currentLanguage)}</span>
+                    <span className="text-2xl font-black text-zinc-900">{session.score}</span>
                   </div>
 
-                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <span className="text-xs font-bold text-slate-400 uppercase block">Anti-Cheat Status</span>
-                    <span className="text-xs font-bold text-emerald-600 flex items-center justify-center gap-1 mt-2">
-                      <ShieldCheck className="w-4 h-4" /> Passed Verified
+                  <div className="bg-zinc-50 p-3.5 rounded-lg border border-zinc-200">
+                    <span className="text-[10px] font-bold text-zinc-500 uppercase block">{t('antiCheatVerified', currentLanguage)}</span>
+                    <span className="text-xs font-bold text-zinc-900 flex items-center justify-center gap-1 mt-1.5">
+                      <ShieldCheck className="w-4 h-4" /> Passed
                     </span>
                   </div>
                 </div>
 
-                <div className="flex space-x-3">
+                <div className="flex space-x-2">
                   <button
                     onClick={() => {
                       refreshUserData();
                       handleStartAdaptiveQuiz();
                     }}
-                    className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center space-x-2"
+                    className="flex-1 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold rounded-md shadow-xs transition-all flex items-center justify-center space-x-1.5 cursor-pointer text-xs"
                   >
-                    <RefreshCw className="w-4 h-4" />
-                    <span>Play Another Session</span>
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>{t('playAnotherSession', currentLanguage)}</span>
                   </button>
 
                   <button
@@ -236,10 +236,10 @@ export default function App() {
                       refreshUserData();
                       setActiveTab('leaderboard');
                     }}
-                    className="py-3 px-5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl transition-all flex items-center space-x-1"
+                    className="py-2.5 px-4 bg-white hover:bg-zinc-100 text-zinc-900 font-bold border border-zinc-300 rounded-md transition-all flex items-center space-x-1 cursor-pointer text-xs"
                   >
-                    <Trophy className="w-4 h-4" />
-                    <span>Leaderboard</span>
+                    <Trophy className="w-3.5 h-3.5" />
+                    <span>{t('viewLeaderboard', currentLanguage)}</span>
                   </button>
                 </div>
               </div>
@@ -258,6 +258,7 @@ export default function App() {
                 currentIndex={session.currentIndex}
                 totalQuestions={session.questions.length}
                 unfocusViolations={unfocusViolations}
+                currentLanguage={currentLanguage}
               />
             )}
           </div>
@@ -269,6 +270,7 @@ export default function App() {
             vault={mistakeVault}
             ageGroup={userProfile.ageGroup}
             onStartRedoSession={handleStartRedoSession}
+            currentLanguage={currentLanguage}
           />
         )}
 
@@ -279,6 +281,7 @@ export default function App() {
             savedUploads={syllabusUploads}
             onSyllabusCreated={handleSyllabusCreated}
             onStartQuizFromSyllabus={handleStartQuizFromSyllabus}
+            currentLanguage={currentLanguage}
           />
         )}
 
@@ -288,6 +291,7 @@ export default function App() {
             entries={StorageService.getLeaderboard()}
             currentUserId={userProfile.id}
             currentAgeGroup={userProfile.ageGroup}
+            currentLanguage={currentLanguage}
           />
         )}
 
@@ -296,6 +300,7 @@ export default function App() {
           <BadgesView
             userProfile={userProfile}
             onOpenSocialShare={() => setIsSocialShareOpen(true)}
+            currentLanguage={currentLanguage}
           />
         )}
       </main>
@@ -306,6 +311,7 @@ export default function App() {
         onClose={() => setIsAgeSelectorOpen(false)}
         currentProfile={userProfile}
         onSelectAgeGroup={handleSelectAgeGroup}
+        currentLanguage={currentLanguage}
       />
 
       {/* Social Share Card Modal */}
@@ -313,6 +319,7 @@ export default function App() {
         isOpen={isSocialShareOpen}
         onClose={() => setIsSocialShareOpen(false)}
         userProfile={userProfile}
+        currentLanguage={currentLanguage}
       />
     </div>
   );

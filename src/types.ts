@@ -1,3 +1,6 @@
+import { Language } from './services/i18n';
+export type { Language };
+
 export type AgeGroup = 'toddler' | 'primary' | 'secondary' | 'adult';
 
 export interface UIThemeConfig {
@@ -58,6 +61,7 @@ export interface UserProfile {
   badges: string[]; // badge IDs unlocked
   customRemindersEnabled: boolean;
   reminderTime: string; // "09:00"
+  language?: Language;
 }
 
 export interface QuizSession {

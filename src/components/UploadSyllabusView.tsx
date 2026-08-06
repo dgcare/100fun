@@ -2,20 +2,23 @@ import React, { useState } from 'react';
 import { SyllabusUpload, AgeGroup, Question } from '../types';
 import { SAMPLE_SYLLABUSES } from '../data/sampleSyllabus';
 import { GeminiParserService } from '../services/geminiParser';
-import { Upload, Sparkles, BookOpen, FileText, CheckCircle2, Loader2 } from 'lucide-react';
+import { Upload, Sparkles, BookOpen, FileText, Loader2 } from 'lucide-react';
+import { Language, t } from '../services/i18n';
 
 interface UploadSyllabusViewProps {
   ageGroup: AgeGroup;
   savedUploads: SyllabusUpload[];
   onSyllabusCreated: (syllabus: SyllabusUpload) => void;
   onStartQuizFromSyllabus: (questions: Question[], title: string) => void;
+  currentLanguage: Language;
 }
 
 export const UploadSyllabusView: React.FC<UploadSyllabusViewProps> = ({
   ageGroup,
   savedUploads,
   onSyllabusCreated,
-  onStartQuizFromSyllabus
+  onStartQuizFromSyllabus,
+  currentLanguage
 }) => {
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('Science');
@@ -52,46 +55,38 @@ export const UploadSyllabusView: React.FC<UploadSyllabusViewProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto my-6 px-4">
+    <div className="max-w-3xl mx-auto my-6 px-4">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl mb-6">
-        <div className="flex items-center space-x-2 text-amber-200 text-xs font-bold uppercase tracking-wider mb-1">
-          <Sparkles className="w-4 h-4" />
-          <span>Syllabus, Textbook & Past Paper MCQ Generator</span>
-        </div>
-        <h1 className="text-2xl font-black">Upload Study Material</h1>
-        <p className="text-sm text-amber-100 mt-1 max-w-xl">
-          Upload or paste any textbook chapter, exam past paper, or syllabus text. AI will instantly generate deep reading MCQs with explanations!
-        </p>
+      <div className="bg-zinc-900 rounded-xl p-5 text-white shadow-xs mb-6">
+        <h1 className="text-xl font-black">{t('uploadSyllabusTitle', currentLanguage)}</h1>
       </div>
 
       {/* Pre-loaded Sample Syllabuses */}
-      <div className="mb-8">
-        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide mb-3 flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-amber-600" />
-          <span>Or Try A Pre-Loaded Sample Syllabus</span>
+      <div className="mb-6">
+        <h3 className="text-xs font-bold text-zinc-800 uppercase tracking-wide mb-2.5 flex items-center gap-1.5">
+          <BookOpen className="w-3.5 h-3.5 text-zinc-900" />
+          <span>{t('trySampleSyllabus', currentLanguage)}</span>
         </h3>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {SAMPLE_SYLLABUSES.map((sample) => (
             <div
               key={sample.id}
-              className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between"
+              className="bg-white p-3.5 rounded-lg border-2 border-zinc-200 shadow-xs hover:border-zinc-900 transition-all flex flex-col justify-between"
             >
               <div>
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 inline-block mb-2">
-                  {sample.subject} • {sample.ageGroup}
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-200 inline-block mb-1.5">
+                  {sample.subject}
                 </span>
-                <h4 className="font-bold text-slate-900 text-sm mb-1">{sample.title}</h4>
-                <p className="text-xs text-slate-500 line-clamp-2">{sample.content}</p>
+                <h4 className="font-bold text-zinc-900 text-xs mb-1">{sample.title}</h4>
               </div>
 
               <button
                 onClick={() => handleLoadSample(sample)}
-                className="mt-4 w-full py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1.5"
+                className="mt-3 w-full py-1.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold rounded-md transition-colors flex items-center justify-center gap-1 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Practice Sample ({sample.parsedQuestions.length} Questions)</span>
+                <Sparkles className="w-3 h-3" />
+                <span>{t('practiceSampleBtn', currentLanguage, { count: sample.parsedQuestions.length })}</span>
               </button>
             </div>
           ))}
@@ -99,36 +94,36 @@ export const UploadSyllabusView: React.FC<UploadSyllabusViewProps> = ({
       </div>
 
       {/* Custom Upload Form */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs mb-8">
-        <h2 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-          <Upload className="w-5 h-5 text-indigo-600" />
-          <span>Upload Custom Syllabus or Past Paper Text</span>
+      <div className="bg-white rounded-xl border-2 border-zinc-900 p-5 shadow-xs mb-6">
+        <h2 className="text-sm font-black text-zinc-900 mb-3 flex items-center gap-1.5">
+          <Upload className="w-4 h-4 text-zinc-900" />
+          <span>{t('uploadCustomTextTitle', currentLanguage)}</span>
         </h2>
 
-        <form onSubmit={handleGenerate} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form onSubmit={handleGenerate} className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                Material / Exam Title
+              <label className="block text-[10px] font-bold text-zinc-700 uppercase mb-1">
+                {t('materialTitleLabel', currentLanguage)}
               </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Chapter 4 Cellular Biology Past Paper"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none"
+                placeholder="e.g. Chapter 4 Cellular Biology"
+                className="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-                Subject Category
+              <label className="block text-[10px] font-bold text-zinc-700 uppercase mb-1">
+                {t('subjectCategoryLabel', currentLanguage)}
               </label>
               <select
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none"
+                className="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none bg-white"
               >
                 <option value="Science">Science</option>
                 <option value="Physics">Physics</option>
@@ -142,34 +137,34 @@ export const UploadSyllabusView: React.FC<UploadSyllabusViewProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
-              Textbook Content, Excerpt, or Past Paper Text
+            <label className="block text-[10px] font-bold text-zinc-700 uppercase mb-1">
+              {t('textbookContentLabel', currentLanguage)}
             </label>
             <textarea
               required
-              rows={5}
+              rows={4}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Paste syllabus text, definitions, or exam questions here..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 outline-none font-sans"
+              placeholder="Paste syllabus text or notes here..."
+              className="w-full px-3 py-2 rounded-md border border-zinc-300 text-xs focus:ring-1 focus:ring-zinc-900 focus:border-zinc-900 outline-none font-sans"
             />
           </div>
 
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-1">
             <button
               type="submit"
               disabled={isParsing}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition-transform active:scale-95 flex items-center space-x-2"
+              className="px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs rounded-md shadow-xs transition-all flex items-center space-x-1.5 cursor-pointer"
             >
               {isParsing ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Parsing Text with AI...</span>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>{t('parsingWithAi', currentLanguage)}</span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>Generate AI Reading MCQs</span>
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{t('generateMcqsBtn', currentLanguage)}</span>
                 </>
               )}
             </button>
@@ -182,7 +177,7 @@ export const UploadSyllabusView: React.FC<UploadSyllabusViewProps> = ({
         <div className="space-y-3">
           <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
             <FileText className="w-4 h-4 text-indigo-600" />
-            <span>Your Previously Parsed Syllabuses ({savedUploads.length})</span>
+            <span>{t('previouslyParsedTitle', currentLanguage, { count: savedUploads.length })}</span>
           </h3>
 
           <div className="divide-y divide-slate-100 bg-white rounded-xl border border-slate-200">
@@ -197,10 +192,10 @@ export const UploadSyllabusView: React.FC<UploadSyllabusViewProps> = ({
 
                 <button
                   onClick={() => onStartQuizFromSyllabus(syl.parsedQuestions, syl.title)}
-                  className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs flex items-center gap-1.5"
+                  className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>Practice Session</span>
+                  <span>{t('practiceSessionBtn', currentLanguage)}</span>
                 </button>
               </div>
             ))}

@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
 import { LeaderboardEntry, AgeGroup } from '../types';
 import { Trophy, Flame, Zap, Clock, ShieldCheck, Filter } from 'lucide-react';
+import { Language, t } from '../services/i18n';
 
 interface LeaderboardViewProps {
   entries: LeaderboardEntry[];
   currentUserId: string;
   currentAgeGroup: AgeGroup;
+  currentLanguage: Language;
 }
 
 export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
   entries,
   currentUserId,
-  currentAgeGroup
+  currentAgeGroup,
+  currentLanguage
 }) => {
   const [selectedAgeFilter, setSelectedAgeFilter] = useState<AgeGroup | 'all'>('all');
   const [timeframe, setTimeframe] = useState<'daily' | 'weekly' | 'monthly' | 'all_time'>('weekly');
@@ -23,62 +26,59 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
     return true;
   });
 
-  return (
-    <div className="max-w-4xl mx-auto my-6 px-4">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 rounded-2xl p-6 text-white shadow-xl mb-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center space-x-2 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-1">
-              <Trophy className="w-4 h-4" />
-              <span>Friendly Global Competition</span>
-            </div>
-            <h1 className="text-2xl font-black">Reading Scholars Leaderboard</h1>
-            <p className="text-sm text-emerald-100 mt-1">
-              Scores, unbroken streaks, and speed records verified by anti-cheat integrity checks.
-            </p>
-          </div>
+  const getTimeframeLabel = (tf: string) => {
+    switch (tf) {
+      case 'daily': return t('timeframeDaily', currentLanguage);
+      case 'weekly': return t('timeframeWeekly', currentLanguage);
+      case 'monthly': return t('timeframeMonthly', currentLanguage);
+      case 'all_time': return t('timeframeAllTime', currentLanguage);
+      default: return tf;
+    }
+  };
 
-          <div className="hidden sm:flex items-center space-x-2 bg-emerald-800/40 border border-emerald-400/30 px-3 py-1.5 rounded-xl text-xs font-semibold">
-            <ShieldCheck className="w-4 h-4 text-emerald-300" />
-            <span>Anti-Cheat Verified</span>
-          </div>
-        </div>
+  return (
+    <div className="max-w-3xl mx-auto my-6 px-4">
+      {/* Header Banner */}
+      <div className="bg-zinc-900 rounded-xl p-5 text-white shadow-xs mb-6">
+        <h1 className="text-xl font-black flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-white" />
+          <span>{t('leaderboardBannerTitle', currentLanguage)}</span>
+        </h1>
       </div>
 
       {/* Filter Controls */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl border-2 border-zinc-200 p-3 shadow-xs mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Age Filter */}
-        <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar">
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
-            <Filter className="w-3.5 h-3.5" /> Age:
+        <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar">
+          <span className="text-[10px] font-bold text-zinc-500 uppercase flex items-center gap-1">
+            <Filter className="w-3 h-3" /> Age:
           </span>
           {(['all', 'toddler', 'primary', 'secondary', 'adult'] as const).map((ag) => (
             <button
               key={ag}
               onClick={() => setSelectedAgeFilter(ag)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-xs font-bold capitalize whitespace-nowrap transition-colors cursor-pointer ${
                 selectedAgeFilter === ag
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-zinc-900 text-white'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
-              {ag === 'all' ? 'All Ages' : ag}
+              {ag === 'all' ? t('filterAllAges', currentLanguage) : ag}
             </button>
           ))}
         </div>
 
         {/* Timeframe Filter */}
-        <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg self-start md:self-auto">
+        <div className="flex items-center space-x-1 bg-zinc-100 p-1 rounded-md self-start md:self-auto border border-zinc-200">
           {(['daily', 'weekly', 'monthly', 'all_time'] as const).map((tf) => (
             <button
               key={tf}
               onClick={() => setTimeframe(tf)}
-              className={`px-2.5 py-1 rounded-md text-xs font-bold capitalize transition-colors ${
-                timeframe === tf ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+              className={`px-2 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                timeframe === tf ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'
               }`}
             >
-              {tf.replace('_', ' ')}
+              {getTimeframeLabel(tf)}
             </button>
           ))}
         </div>
@@ -88,7 +88,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         {filteredEntries.length === 0 ? (
           <div className="p-8 text-center text-slate-500 text-sm">
-            No leaderboard entries found for this category yet. Be the first to complete a quiz session!
+            {t('noLeaderboardEntries', currentLanguage)}
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
@@ -124,7 +124,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           {entry.displayName}
                           {isCurrentUser && (
                             <span className="bg-indigo-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">
-                              YOU
+                              {t('youBadge', currentLanguage)}
                             </span>
                           )}
                         </h4>
@@ -139,7 +139,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   <div className="flex items-center space-x-6 text-right">
                     {/* Streak */}
                     <div className="hidden sm:block">
-                      <span className="text-xs text-slate-400 block">Streak</span>
+                      <span className="text-xs text-slate-400 block">{t('unbrokenStreakStats', currentLanguage)}</span>
                       <span className="text-xs font-bold text-orange-600 flex items-center gap-0.5 justify-end">
                         <Flame className="w-3.5 h-3.5 fill-orange-500" /> {entry.consecutiveStreak}
                       </span>
