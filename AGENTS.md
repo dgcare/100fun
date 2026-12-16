@@ -98,3 +98,24 @@ Before finishing any modification or component:
 1. Run `compile_applet` to ensure there are no TypeScript or build errors.
 2. Verify all buttons and state switches work without silent failures.
 3. Check offline compatibility by verifying `localStorage` / `IndexedDB` sync works without internet dependencies.
+
+## Follow-up agent
+
+    ### What this is
+    Adaptive learning and MCQ site for ages 2–99. Vite + React.
+
+    ### How to run
+    npm install
+npm run dev
+
+    ### Who wrote most of it
+    AI Studio Agent. Current branch `main`. The branch name is the agent label when it starts with claude-code, codex, mac-cursor, or mac-codex.
+
+    ### Rules for the next agent
+    - Clone this repository on a new machine. Do not copy the Mac folder.
+    - Never commit `venv`, `.venv`, `node_modules`, `__pycache__`, or `.DS_Store`.
+    - Never commit `.env`, API keys, cookies, or secret files. They stay on the machine that uses them.
+    - Never commit a file larger than 50 MB. Leave it on disk. GitHub will reject the push.
+    - Never hardcode `/Users/six` or a Windows drive letter. Use an environment variable and `pathlib` or `path.join`.
+    - A Mac virtualenv does not run on Windows or Linux. Create a new one and reinstall.
+    - Do not delete large files that were left out of git. They exist only on the Mac until someone copies them on purpose.
